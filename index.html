@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chain Rule Composite Practice Applet</title>
+  <style>
+    :root{color-scheme:light;--ink:#44464d;--panel:#e8edf7;--line:#6278b7;--button:#24458f;--button-hover:#1d397a;--paper:#fff;--answer:#3f4148}
+    *{box-sizing:border-box}html,body{width:100%;min-height:100%;margin:0;background:#f4f6f9;color:var(--ink);font-family:Arial,Helvetica,sans-serif}body{display:grid;place-items:center;padding:8px}
+    .applet{width:min(1210px,100%);min-height:min(480px,calc(100vh - 16px));display:grid;grid-template-rows:132px minmax(150px,auto) 1fr;border:2px solid #888d95;background:var(--paper);overflow:hidden}
+    .band{display:grid;align-items:center;padding:clamp(24px,3.8vw,48px);background:var(--panel)}.top{border-bottom:3px solid var(--line)}.question-band{display:grid;align-items:center;padding:clamp(30px,4.5vw,54px);border-bottom:3px solid var(--line);background:#fff}.answer-band{align-content:start;grid-template-columns:auto 1fr;gap:28px 90px;min-height:190px}
+    button{justify-self:start;min-height:54px;padding:9px 22px;border:0;border-radius:6px;background:var(--button);color:#fff;font:700 clamp(1.15rem,2.5vw,2rem) Arial,Helvetica,sans-serif;cursor:pointer;box-shadow:0 1px 0 rgba(0,0,0,.18)}button:hover{background:var(--button-hover)}button:focus-visible,input:focus-visible{outline:4px solid rgba(36,69,143,.28);outline-offset:3px}
+    .question{margin:0;font:700 clamp(1.45rem,3vw,2.35rem) Georgia,"Times New Roman",serif;line-height:1.25;color:var(--ink)}.math{font-family:Georgia,"Times New Roman",serif;font-style:italic;white-space:nowrap}
+    .toggle{display:inline-flex;align-items:center;gap:18px;width:max-content;color:var(--ink);font:700 clamp(1.25rem,2.6vw,2.15rem) Arial,Helvetica,sans-serif;cursor:pointer;user-select:none}.toggle input{width:clamp(46px,5vw,56px);height:clamp(46px,5vw,56px);margin:0;accent-color:#6b55ca;cursor:pointer}
+    .answer{display:none;align-self:center;color:var(--answer);font:700 clamp(1.25rem,2.5vw,2.05rem) Georgia,"Times New Roman",serif;font-style:italic;line-height:1.35}.answer.visible{display:block}
+    .frac{display:inline-grid;grid-template-rows:auto auto;align-items:center;justify-items:center;vertical-align:middle;line-height:1}.frac .top-frac{width:100%;padding:0 7px 4px;border-bottom:2px solid currentColor;text-align:center}.frac .bottom-frac{padding:4px 7px 0;text-align:center}
+    @media(max-width:760px){.applet{grid-template-rows:auto auto 1fr}.band,.question-band{padding:22px}.answer-band{grid-template-columns:1fr;gap:18px}.math{white-space:normal}button{width:100%}}
+  </style>
+</head>
+<body>
+  <main class="applet" aria-label="Chain rule composite derivative practice">
+    <section class="band top"><button id="newQuestion" type="button">Click here for a new question</button></section>
+    <section class="question-band" aria-live="polite"><p class="question" id="questionText"></p></section>
+    <section class="band answer-band">
+      <label class="toggle"><input id="showAnswer" type="checkbox" aria-controls="answerBox"><span>Show the answer</span></label>
+      <div class="answer" id="answerBox" aria-live="polite"></div>
+    </section>
+  </main>
+  <script>
+    const questionText=document.querySelector("#questionText"),answerBox=document.querySelector("#answerBox"),showAnswer=document.querySelector("#showAnswer"),newQuestion=document.querySelector("#newQuestion");
+    const problems=[
+      {f:"cos",a:4,b:1},{f:"sin",a:5,b:0},{f:"cos",a:-3,b:2},{f:"sin",a:2,b:-7},{f:"cos",a:6,b:-5},{f:"sin",a:-4,b:1},{f:"cos",a:3,b:0}
+    ];
+    let current={f:"cos",a:4,b:1};
+    function signed(n){return n===0?"":n>0?` + ${n}`:` - ${Math.abs(n)}`}
+    function inner(p){const a=p.a===1?"x":p.a===-1?"-x":`${p.a}x`;return `${a}${signed(p.b)}`}
+    function questionHtml(){return `What is the derivative of <span class="math">y = ${current.f}(${inner(current)})</span>?`}
+    function dyDx(){return `<span class="frac"><span class="top-frac">dy</span><span class="bottom-frac">dx</span></span>`}
+    function answerHtml(){const inside=inner(current);if(current.f==="sin")return `${dyDx()} = cos(${inside}) &middot; ${current.a}`;return `${dyDx()} = -sin(${inside}) &middot; ${current.a}`}
+    function render(){questionText.innerHTML=questionHtml();answerBox.innerHTML=answerHtml();answerBox.classList.toggle("visible",showAnswer.checked)}
+    function newProblem(){let next=current;while(next===current)next=problems[Math.floor(Math.random()*problems.length)];current=next;showAnswer.checked=false;render()}
+    newQuestion.addEventListener("click",newProblem);showAnswer.addEventListener("change",render);render();
+  </script>
+</body>
+</html>
